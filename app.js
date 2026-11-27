@@ -740,7 +740,8 @@
       ['koppel', p.customer_facing_email ? 'Mailadres ' + p.customer_facing_email : 'Mailadres @chickito.nl'], ['tb', 'TB-formulier'],
       ['mail', 'Getekende stukken naar partner'], ['tbmail', 'Aanmelding Thuisbezorgd'],
       ['shopify', 'Shopify-klant' + (p.lm_klantnummer ? ' (nr. ' + p.lm_klantnummer + ')' : '')],
-      ['portaal', 'Uitnodiging bestelportaal'], ['lijst', 'Partnerlijst'], ['lm', 'Mail aan Leen Menken'], ['melding', 'Melding aan jou']];
+      ['portaal', 'Uitnodiging bestelportaal'], ['lijst', 'Partnerlijst'], ['lm', 'Mail aan Leen Menken'],
+      ['trainer', 'Mail aan trainer (onboarding inplannen)'], ['melding', 'Melding aan jou']];
     var inricht = ['shopify', 'portaal', 'lijst', 'lm'];
     var stand = function (x, stap) {
       return x === 'ok' ? '✓' : x === 'nvt' ? (inricht.indexOf(stap) !== -1 ? 'n.v.t. (handmatig gedaan)' : 'n.v.t.') :
@@ -922,7 +923,7 @@
       regel('Herinneringen', pl.herinneringen.length ? pl.herinneringen.join('\n') : 'Dag 2 en 4 (partner en jij), dag 6 (alleen jij)')) +
       '</dl><div class="knoppen-rij">' +
       (pl.link ? '<a class="klein-knop" href="' + esc(pl.link) + '" target="_blank" rel="noopener">Planpagina openen</a>' : '') +
-      '<button type="button" class="klein-knop" data-actie="plan-opnieuw">Opnieuw laten kiezen</button></div></section>';
+      '</div></section>';
     return h;
   }
 
