@@ -28,6 +28,7 @@
   function isGetekend(p) { return p.status === 'Getekend' || p.status === 'Getekend (bestaande partner)'; }
 
   function badge(status) {
+    if (status === 'Getekend (bestaande partner)') status = 'Getekend'; // het label "Bestaand" staat er al bij
     return '<span class="badge b-' + esc(String(status).replace(/[()]/g, '').replace(/\s+/g, '-')) + '">' + esc(status) + '</span>';
   }
 
@@ -228,8 +229,8 @@
     $('telling').textContent = n === 1 ? '1 partner' : n + ' partners';
     $('lijst').innerHTML = partners.length ? partners.map(function (p) {
       return '<button class="item' + (p.status === 'Geannuleerd' ? ' uit' : '') + '" data-id="' + esc(p.id) + '">' +
-        '<div class="wie"><div class="naam">' + esc(p.naam || p.id) + (isBestaand(p) ? bestaandTag() : '') + (p.test ? testTag() : '') + '</div>' +
-        '<div class="wanneer">' + esc([p.id, p.stad, p.customer_facing_email].filter(Boolean).join(' · ')) + '</div></div>' +
+        '<div class="wie"><div class="naam">' + esc(p.naam || p.id) + (p.test ? testTag() : '') + '</div>' +
+        '<div class="wanneer">' + (isBestaand(p) ? bestaandTag() + ' ' : '') + esc([p.id, p.stad, p.customer_facing_email].filter(Boolean).join(' · ')) + '</div></div>' +
         badge(p.status) + '</button>';
     }).join('') : '<div class="leeg">Nog geen partners. Maak er een aan met "Nieuwe partner".</div>';
     // Lijstje "Nog te doen": shakes "Ik beslis later" → nabellen (weg zodra je de keuze in "⋯ Beheer" zet)
