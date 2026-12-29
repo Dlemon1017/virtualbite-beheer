@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Virtualbite contracttool – beheer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="stijl.css?v=1795797621">
+<link rel="stylesheet" href="stijl.css?v=1798567670">
 </head>
 <body>
 <section id="login" hidden>
@@ -41,6 +41,7 @@
   <div class="test" id="testbalk" hidden>Algemene testmodus staat aan: alle partners zijn test en alle mails gaan naar het testadres.</div>
 
   <button class="knop" id="nieuwKnop">Nieuwe partner</button>
+  <button class="knop licht mt" id="bestaandKnop">Bestaande partner toevoegen</button>
 
   <form class="kaart" id="nieuw" hidden novalidate>
     <h2>Nieuwe partner</h2>
@@ -101,6 +102,123 @@
     </div>
   </form>
 
+  <form class="kaart" id="bestaand" hidden novalidate>
+    <h2>Bestaande partner toevoegen</h2>
+    <p class="klein">Voor partners die al live zijn, maar nog geen contract hebben getekend. De partner krijgt geen formulier: jij vult alles
+      in, controleert het en geeft Akkoord. Daarna gaat de tekenlink naar de partner.</p>
+    <div class="knoppen-rij">
+      <button type="button" class="klein-knop" id="b-uploadKnop">TB-formulier uploaden (PDF)</button>
+      <button type="button" class="klein-knop" id="b-test">Vul testgegevens in</button>
+    </div>
+    <input type="file" id="b-upload" accept="application/pdf,.pdf" hidden>
+    <div class="klein">Optioneel: vult naam, adres, telefoon en contactpersoon vooraf in. De PDF wordt alleen op dit apparaat gelezen en
+      niet bewaard.</div>
+    <div class="melding-blok mt" id="b-uploadUitslag" role="status" hidden></div>
+
+    <h3 class="tussenkop">Zaak</h3>
+    <label for="b-zaak_naam">Naam van de zaak</label>
+    <input id="b-zaak_naam" data-b="zaak_naam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Pizzeria Roma">
+    <div class="fout" data-fout="zaak_naam"></div>
+
+    <label for="b-bedrijfsnaam">Juridische naam (zoals bij de KvK)</label>
+    <input id="b-bedrijfsnaam" data-b="bedrijfsnaam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Pizzeria Roma B.V.">
+    <div class="fout" data-fout="bedrijfsnaam"></div>
+
+    <label for="b-kvk">KvK-nummer</label>
+    <input id="b-kvk" data-b="kvk" autocomplete="off" inputmode="numeric" placeholder="Bijv. 12345678">
+    <div class="fout" data-fout="kvk"></div>
+
+    <div class="veld-rij">
+      <div class="veld"><label for="b-locatie_postcode">Postcode</label><input id="b-locatie_postcode" data-b="locatie_postcode" autocomplete="off" placeholder="1234 AB">
+        <div class="fout" data-fout="locatie_postcode"></div></div>
+      <div class="veld"><label for="b-locatie_huisnummer">Huisnummer</label><input id="b-locatie_huisnummer" data-b="locatie_huisnummer" autocomplete="off" inputmode="numeric" placeholder="12">
+        <div class="fout" data-fout="locatie_huisnummer"></div></div>
+      <div class="veld"><label for="b-locatie_toevoeging">Toevoeging</label><input id="b-locatie_toevoeging" data-b="locatie_toevoeging" autocomplete="off" placeholder="a">
+        <div class="fout" data-fout="locatie_toevoeging"></div></div>
+    </div>
+    <label for="b-locatie_straat">Straat</label>
+    <input id="b-locatie_straat" data-b="locatie_straat" autocomplete="off" placeholder="Wordt automatisch ingevuld">
+    <div class="fout" data-fout="locatie_straat"></div>
+
+    <label for="b-locatie_plaats">Plaats</label>
+    <input id="b-locatie_plaats" data-b="locatie_plaats" autocomplete="off" placeholder="Wordt automatisch ingevuld">
+    <div class="fout" data-fout="locatie_plaats"></div>
+
+    <label for="b-stad">Stad / locatienaam</label>
+    <input id="b-stad" data-b="stad" autocomplete="off" autocapitalize="words" placeholder="Bijv. Amsterdam Oost">
+    <div class="klein">Volgt de plaats; aanpasbaar.</div>
+    <div class="fout" data-fout="stad"></div>
+
+    <label for="b-vestiging_plaats">Vestigingsplaats (zoals bij de KvK)</label>
+    <input id="b-vestiging_plaats" data-b="vestiging_plaats" autocomplete="off" autocapitalize="words">
+    <div class="klein">Staat in de overeenkomst. Volgt de plaats; pas aan als de KvK een andere plaats noemt.</div>
+    <div class="fout" data-fout="vestiging_plaats"></div>
+
+    <h3 class="tussenkop">Contactpersoon (tekent de overeenkomst)</h3>
+    <label for="b-eigenaar_voornaam">Voornaam</label>
+    <input id="b-eigenaar_voornaam" data-b="eigenaar_voornaam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Jan">
+    <div class="fout" data-fout="eigenaar_voornaam"></div>
+
+    <label for="b-eigenaar_achternaam">Achternaam</label>
+    <input id="b-eigenaar_achternaam" data-b="eigenaar_achternaam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Jansen">
+    <div class="fout" data-fout="eigenaar_achternaam"></div>
+
+    <label for="b-eigenaar_functie">Functie</label>
+    <input id="b-eigenaar_functie" data-b="eigenaar_functie" autocomplete="off" placeholder="Bijv. Eigenaar">
+    <div class="fout" data-fout="eigenaar_functie"></div>
+
+    <label for="b-email">E-mail</label>
+    <input id="b-email" data-b="email" autocomplete="off" type="email" inputmode="email" autocapitalize="off">
+    <div class="klein">Hierheen gaat de tekenlink.</div>
+    <div class="fout" data-fout="email"></div>
+
+    <label for="b-telefoon">Telefoon</label>
+    <input id="b-telefoon" data-b="telefoon" autocomplete="off" type="tel" inputmode="tel" placeholder="Bijv. 0612345678">
+    <div class="fout" data-fout="telefoon"></div>
+
+    <h3 class="tussenkop">Overeenkomst</h3>
+    <label for="b-fee_percentage">Fee-percentage</label>
+    <input id="b-fee_percentage" data-b="fee_percentage" autocomplete="off" inputmode="decimal" placeholder="Bijv. 9">
+    <div class="fout" data-fout="fee_percentage"></div>
+
+    <label for="b-startdatum">Startdatum</label>
+    <input id="b-startdatum" data-b="startdatum" autocomplete="off" type="date">
+    <div class="klein">De datum waarop de partner live ging.</div>
+    <div class="fout" data-fout="startdatum"></div>
+
+    <label for="b-postcodes_gewenst">Exclusief postcodegebied</label>
+    <input id="b-postcodes_gewenst" data-b="postcodes_gewenst" autocomplete="off" placeholder="Bijv. 8231-8245, 8211">
+    <div class="klein">Meerdere postcodes of reeksen: scheid met een komma.</div>
+    <div class="fout" data-fout="postcodes_gewenst"></div>
+
+    <label for="b-merk">Merk</label>
+    <select id="b-merk"></select>
+    <div class="fout" data-fout="merk"></div>
+
+    <label>TB-registratieformulier meesturen?</label>
+    <div class="keuze" id="b-tb">
+      <button type="button" data-waarde="nee" aria-pressed="true">Nee</button>
+      <button type="button" data-waarde="ja" aria-pressed="false">Ja</button>
+    </div>
+    <div class="klein">Ja: de partner tekent ook het formulier van Thuisbezorgd. Je vult dan in de controlestap nog de tijden, afhalen en het
+      customer-facing adres in.</div>
+
+    <label>Kanaal</label>
+    <div class="keuze" id="b-kanaal">
+      <button type="button" data-waarde="mail" aria-pressed="true">Mail</button>
+      <button type="button" data-waarde="whatsapp" aria-pressed="false">WhatsApp</button>
+    </div>
+    <div class="klein">Mail: de tekenlink gaat na Akkoord automatisch. WhatsApp: jij stuurt hem zelf.</div>
+
+    <label class="vink-regel"><input type="checkbox" id="b-testpartner"> Test</label>
+    <div class="klein">Alle mails gaan naar hallo@ (met [TEST]) en er gebeurt niets in Shopify.</div>
+
+    <div class="rij-knoppen">
+      <button type="button" class="knop licht" id="b-annuleer">Annuleer</button>
+      <button type="submit" class="knop hoofd" id="b-maak">Naar controle</button>
+    </div>
+  </form>
+
   <div class="kaart te-doen" id="teDoen" hidden></div>
   <div class="kaart lijst" id="lijst"></div>
 </main>
@@ -111,17 +229,18 @@
 
 <div id="melding" role="status"></div>
 
-<script src="config.js?v=1795797621"></script>
-<script src="gedeeld/Validatie.js?v=1795797621"></script>
-<script src="gedeeld/Adres.js?v=1795797621"></script>
-<script src="gedeeld/Berekening.js?v=1795797621"></script>
-<script src="gedeeld/Postcodes.js?v=1795797621"></script>
-<script src="gedeeld/Velden.js?v=1795797621"></script>
-<script src="gedeeld/CustomerFacing.js?v=1795797621"></script>
-<script src="gedeeld/Opvolging.js?v=1795797621"></script>
-<script src="gedeeld/Rooster.js?v=1795797621"></script>
-<script src="gedeeld/Shakes.js?v=1795797621"></script>
-<script src="gedeeld/formulier.js?v=1795797621"></script>
-<script src="app.js?v=1795797621"></script>
+<script src="config.js?v=1798567670"></script>
+<script src="gedeeld/Validatie.js?v=1798567670"></script>
+<script src="gedeeld/Adres.js?v=1798567670"></script>
+<script src="gedeeld/Berekening.js?v=1798567670"></script>
+<script src="gedeeld/Postcodes.js?v=1798567670"></script>
+<script src="gedeeld/Velden.js?v=1798567670"></script>
+<script src="gedeeld/CustomerFacing.js?v=1798567670"></script>
+<script src="gedeeld/Opvolging.js?v=1798567670"></script>
+<script src="gedeeld/Rooster.js?v=1798567670"></script>
+<script src="gedeeld/Shakes.js?v=1798567670"></script>
+<script src="gedeeld/TbLezen.js?v=1798567670"></script>
+<script src="gedeeld/formulier.js?v=1798567670"></script>
+<script src="app.js?v=1798567670"></script>
 </body>
 </html>

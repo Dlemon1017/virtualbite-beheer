@@ -151,6 +151,44 @@ function alleFormulierVelden() {
   return [].concat.apply([], FORMULIER_STAPPEN.map(function (s) { return s.velden; }));
 }
 
+// ---------- "Bestaande partner": al live, tekent alleen nog de overeenkomst ----------
+function isBestaand(p) {
+  return !!p && p.route === 'bestaand';
+}
+
+/** Hoort er een TB-formulier bij? Bestaande partner: alleen als Dimitri dat aanzet. Niet bij "Alleen contract" (fase 4g). */
+function tbHoortErbij(p) {
+  return isBestaand(p) ? p.tb_formulier === 'ja' : p.route !== 'contract';
+}
+
+/** Gegevens in de controlestap van een bestaande partner (zelfde opbouw als FORMULIER_STAPPEN). */
+function bestaandStappen(p) {
+  var kies = function (namen) { return namen.map(function (n) { return alleFormulierVelden().filter(function (d) { return d.veld === n; })[0]; }); };
+  var tb = tbHoortErbij(p);
+  var bedrijf = kies(['bedrijfsnaam', 'eigenaar_voornaam', 'eigenaar_achternaam', 'vestiging_plaats', 'kvk']);
+  bedrijf.splice(3, 0, { veld: 'eigenaar_functie', label: 'Functie', soort: 'tekst', verplicht: true, voorbeeld: 'Bijv. Eigenaar' });
+  var stappen = [
+    { titel: 'Bedrijfsgegevens', velden: bedrijf },
+    { titel: 'Locatie', velden: kies(['zaak_naam', 'locatie_postcode', 'locatie_huisnummer', 'locatie_toevoeging', 'locatie_straat',
+      'locatie_plaats', 'locatie_telefoon'].concat(tb ? ['locatie_contactpersoon', 'locatie_mobiel'] : [])) }
+  ];
+  if (tb) stappen.push({ titel: 'Voor het TB-formulier', velden: kies(['afhalen', 'bezorgtijden', 'afhaaltijden']) });
+  return stappen;
+}
+
+/** Controle van de gegevens van een bestaande partner: {veld: melding}. Alleen wat de stukken nodig hebben is verplicht. */
+function valideerBestaand(p) {
+  var fouten = valideerPartnerFormulier(p).fouten;
+  var nodig = [].concat.apply([], bestaandStappen(p).map(function (s) { return s.velden.map(function (d) { return d.veld; }); }));
+  if (!tbHoortErbij(p)) nodig.splice(nodig.indexOf('locatie_telefoon'), 1); // wel tonen, niet verplicht
+  Object.keys(fouten).forEach(function (v) {
+    var leeg = !String(p[v] == null ? '' : p[v]).trim();
+    if (nodig.indexOf(v) === -1 && (leeg || ['bezorgtijden', 'afhaaltijden', 'postcodes_gewenst'].indexOf(v) !== -1)) delete fouten[v];
+  });
+  if (!String(p.eigenaar_functie || '').trim()) fouten.eigenaar_functie = 'Vul de functie in.';
+  return fouten;
+}
+
 /** Is dit veld zichtbaar bij deze gegevens? */
 function veldZichtbaar(d, g) {
   return typeof d.toon !== 'function' || d.toon(g);

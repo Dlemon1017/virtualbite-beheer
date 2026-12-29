@@ -102,7 +102,7 @@
         regels.push([d.kop, w.replace(/^, |, $/, '')]);
         return;
       }
-      if (/_(straat|plaats)$/.test(d.veld) && /^(vestiging|locatie)_/.test(d.veld)) return;
+      if (/^locatie_(straat|plaats)$/.test(d.veld)) return; // staat al in de adresregel
       if (d.soort === 'keuze') w = (KEUZES[d.keuzes].filter(function (k) { return k[0] === p[d.veld]; })[0] || ['', ''])[1];
       else if (d.soort === 'vinkje') w = p[d.veld] === 'ja' ? 'Ja' : 'Nee';
       else if (d.soort === 'bsn') w = p.bsn_gemaskeerd;
@@ -465,7 +465,7 @@
     /** De 5 rijen van het TB-formulier (alleen in het controlescherm): postcodes, afstand en bedragen per rij. */
     f.rijenHtml = function (p, uit) {
       var dis = uit ? ' disabled' : '';
-      return '<div class="klein">Gewenst door de partner: ' + esc(postcodeRegels(p.postcodes_gewenst).join(', ') || '–') +
+      return '<div class="klein">' + (isBestaand(p) ? 'Ingevuld bij toevoegen: ' : 'Gewenst door de partner: ') + esc(postcodeRegels(p.postcodes_gewenst).join(', ') || '–') +
         '</div><div id="rijen">' + f.leesRijen(p.bezorggebied).map(function (r, i) {
           var bedrag = function (k, label) {
             return '<div><label for="r' + i + '-' + k + '">' + label + '</label><input id="r' + i + '-' + k + '" data-rij-nr="' + i +
