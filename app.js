@@ -442,9 +442,16 @@
   $('b-annuleer').addEventListener('click', function () { toonBestaandForm(false); });
 
   function werkBestaandBij() {
-    var gevuld = bVelden().every(function (el) { return el.id === 'b-locatie_toevoeging' || el.value.trim(); });
+    var gevuld = bVelden().every(function (el) { return /^b-(locatie_toevoeging|iban|iban_houder)$/.test(el.id) || el.value.trim(); }) &&
+      !Object.keys(bestaandBankFouten({ iban: $('b-iban').value, iban_houder: $('b-iban_houder').value })).length;
     $('b-maak').classList.toggle('klaar', gevuld && !!normaliseerEmail($('b-email').value) && !!normaliseerKvk($('b-kvk').value));
   }
+
+  $('b-iban').addEventListener('change', function () { // netjes in groepjes van 4, of een melding
+    var t = this.value.trim();
+    if (normaliseerIban(t)) this.value = normaliseerIban(t);
+    bFout('iban', t ? ibanFout(t) : '');
+  });
 
   // Straat en plaats bij postcode + huisnummer (PDOK, zoals in het formulier)
   var bAdresTimer = null;

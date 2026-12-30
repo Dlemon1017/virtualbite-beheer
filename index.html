@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Virtualbite contracttool – beheer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="stijl.css?v=1798654632">
+<link rel="stylesheet" href="stijl.css?v=1798655290">
 </head>
 <body>
 <section id="login" hidden>
@@ -191,6 +191,15 @@
     <div class="klein">Meerdere postcodes of reeksen: scheid met een komma.</div>
     <div class="fout" data-fout="postcodes_gewenst"></div>
 
+    <label for="b-iban">IBAN <span class="klein">(optioneel)</span></label>
+    <input id="b-iban" data-b="iban" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Bijv. NL91 ABNA 0417 1643 00">
+    <div class="fout" data-fout="iban"></div>
+
+    <label for="b-iban_houder">Rekeninghouder <span class="klein">(optioneel)</span></label>
+    <input id="b-iban_houder" data-b="iban_houder" autocomplete="off" placeholder="Bijv. Pizzeria Roma B.V.">
+    <div class="klein">Komen in de overeenkomst bij "Rekening uitbetaling". Leeg: "Bekend bij Virtualbite".</div>
+    <div class="fout" data-fout="iban_houder"></div>
+
     <label for="b-merk">Merk</label>
     <select id="b-merk"></select>
     <div class="fout" data-fout="merk"></div>
@@ -221,18 +230,18 @@
 
 <div id="melding" role="status"></div>
 
-<script src="config.js?v=1798654632"></script>
-<script src="gedeeld/Validatie.js?v=1798654632"></script>
-<script src="gedeeld/Adres.js?v=1798654632"></script>
-<script src="gedeeld/Berekening.js?v=1798654632"></script>
-<script src="gedeeld/Postcodes.js?v=1798654632"></script>
-<script src="gedeeld/Velden.js?v=1798654632"></script>
-<script src="gedeeld/CustomerFacing.js?v=1798654632"></script>
-<script src="gedeeld/Opvolging.js?v=1798654632"></script>
-<script src="gedeeld/Rooster.js?v=1798654632"></script>
-<script src="gedeeld/Shakes.js?v=1798654632"></script>
-<script src="gedeeld/TbLezen.js?v=1798654632"></script>
-<script src="gedeeld/formulier.js?v=1798654632"></script>
-<script src="app.js?v=1798654632"></script>
+<script src="config.js?v=1798655290"></script>
+<script src="gedeeld/Validatie.js?v=1798655290"></script>
+<script src="gedeeld/Adres.js?v=1798655290"></script>
+<script src="gedeeld/Berekening.js?v=1798655290"></script>
+<script src="gedeeld/Postcodes.js?v=1798655290"></script>
+<script src="gedeeld/Velden.js?v=1798655290"></script>
+<script src="gedeeld/CustomerFacing.js?v=1798655290"></script>
+<script src="gedeeld/Opvolging.js?v=1798655290"></script>
+<script src="gedeeld/Rooster.js?v=1798655290"></script>
+<script src="gedeeld/Shakes.js?v=1798655290"></script>
+<script src="gedeeld/TbLezen.js?v=1798655290"></script>
+<script src="gedeeld/formulier.js?v=1798655290"></script>
+<script src="app.js?v=1798655290"></script>
 </body>
 </html>

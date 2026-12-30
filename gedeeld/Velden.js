@@ -169,8 +169,21 @@ function bestaandStappen() {
   return [
     { titel: 'Bedrijfsgegevens', velden: bedrijf },
     { titel: 'Locatie', velden: kies(['zaak_naam', 'locatie_postcode', 'locatie_huisnummer', 'locatie_toevoeging', 'locatie_straat',
-      'locatie_plaats', 'locatie_telefoon']) }
+      'locatie_plaats', 'locatie_telefoon']) },
+    // Alleen voor "Rekening uitbetaling" in de overeenkomst; Dimitri vult ze in, de partner krijgt er geen veld voor.
+    { titel: 'Uitbetaling (optioneel)', velden: kies(['iban', 'iban_houder']).map(function (d) { return Object.assign({}, d, { verplicht: false, kop: '' }); }) }
   ];
+}
+
+/** IBAN en rekeninghouder bij een bestaande partner: allebei leeg mag ("Bekend bij Virtualbite"), anders allebei en geldig. */
+function bestaandBankFouten(p) {
+  var iban = String(p.iban || '').trim();
+  var houder = String(p.iban_houder || '').trim();
+  var uit = {};
+  if (iban && ibanFout(iban)) uit.iban = ibanFout(iban);
+  else if (houder && !iban) uit.iban = 'Vul ook de IBAN in, of laat beide leeg.';
+  if (iban && !houder) uit.iban_houder = 'Vul ook de rekeninghouder in, of laat beide leeg.';
+  return uit;
 }
 
 /** Controle van de gegevens van een bestaande partner: {veld: melding}. Alleen wat de stukken nodig hebben is verplicht. */
@@ -178,11 +191,14 @@ function valideerBestaand(p) {
   var fouten = valideerPartnerFormulier(p).fouten;
   var nodig = [].concat.apply([], bestaandStappen().map(function (s) { return s.velden.map(function (d) { return d.veld; }); }));
   nodig.splice(nodig.indexOf('locatie_telefoon'), 1); // wel tonen, niet verplicht
+  delete fouten.iban;
+  delete fouten.iban_houder; // eigen regels: bestaandBankFouten
   Object.keys(fouten).forEach(function (v) {
     var leeg = !String(p[v] == null ? '' : p[v]).trim();
     if (nodig.indexOf(v) === -1 && (leeg || ['bezorgtijden', 'afhaaltijden', 'postcodes_gewenst'].indexOf(v) !== -1)) delete fouten[v];
   });
   if (!String(p.eigenaar_functie || '').trim()) fouten.eigenaar_functie = 'Vul de functie in.';
+  Object.assign(fouten, bestaandBankFouten(p));
   return fouten;
 }
 
