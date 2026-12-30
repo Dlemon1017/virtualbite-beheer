@@ -471,14 +471,14 @@
             return '<div><label for="r' + i + '-' + k + '">' + label + '</label><input id="r' + i + '-' + k + '" data-rij-nr="' + i +
               '" data-k="' + k + '" inputmode="decimal" value="' + esc(bedragTekst(r[k])) + '"' + dis + '></div>';
           };
-          return '<div class="groep" data-bezorgrij="' + i + '"><div class="groep-kop"><span>Rij ' + (i + 1) + '</span></div>' +
+          return '<div class="groep' + (i && !String(r.postcodes || '').trim() ? ' leeg' : '') + '" data-bezorgrij="' + i + '"><div class="groep-kop"><span>Rij ' + (i + 1) + '</span></div>' +
             '<label for="r' + i + '-postcodes" class="sr">Postcodes rij ' + (i + 1) + '</label>' +
             '<textarea id="r' + i + '-postcodes" data-rij-nr="' + i + '" data-k="postcodes" rows="1" placeholder="' +
             (i === 0 ? 'Bijv. 8231-8245, 8211' : '') + '"' + dis + '>' + esc(r.postcodes) + '</textarea>' +
             '<div class="rij-melding" data-rij-melding="' + i + '" hidden></div>' +
             '<div class="bedragen">' + bedrag('moa', 'Minimum (€)') + bedrag('bezorgkosten', 'Bezorgkosten (€)') +
             bedrag('gratisVanaf', 'Gratis vanaf (€)') + '</div></div>';
-        }).join('') + '</div><div class="klein">Rijafstand tot het midden van het postcodegebied; de randen kunnen verder ' +
+        }).join('') + '</div><div class="klein rij-uitleg">Rijafstand tot het midden van het postcodegebied; de randen kunnen verder ' +
         'liggen. Postcodes boven ' + esc(String(inst().grens_km || 6).replace('.', ',')) + ' km staan vooraf in rij 2: vul daar ' +
         'de bedragen in. Verplaats postcodes gerust tussen de rijen.</div>';
     };

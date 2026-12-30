@@ -283,3 +283,7 @@ select { width: 100%; font: inherit; color: var(--tekst); background: var(--veld
 .sh-voorwaarden p:last-child { margin-bottom: 0; }
 .sh-download { margin: 8px 0 0; }
 .sh-download a { color: var(--groen); font-weight: 600; }
+
+/* Bestaande partner: alleen de postcodes doen ertoe (geen bedragen, lege rijen of afstanden) */
+.alleen-postcodes .bedragen, .alleen-postcodes .groep.leeg, .alleen-postcodes .groep-kop, .alleen-postcodes .rij-uitleg,
+.alleen-postcodes #afstandInfo, .alleen-postcodes #afstandStatus { display: none; }

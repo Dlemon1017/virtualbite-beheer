@@ -1255,10 +1255,10 @@
           'value="' + esc(p.openingstijden_minimum) + '" placeholder="Bijv. 17:00-20:00" inputmode="numeric"' + dis + '>') + '</div>' +
         (uit ? '' : '<button type="button" class="klein-knop mt" data-actie="uitzondering">' +
           (heeftUitzondering ? 'Uitzondering verwijderen' : 'Uitzondering openingstijden') + '</button>') + '</div>' +
-      '<div class="veld" data-rij="bezorggebied"><div class="label">Bezorggebied en bedragen per rij</div>' +
-        (kaal ? '<div class="klein">Alleen de postcodes komen in de overeenkomst; de bedragen worden niet gebruikt.</div>' : '') + f.rijenHtml(p, uit) +
+      '<div class="veld' + (kaal ? ' alleen-postcodes' : '') + '" data-rij="bezorggebied"><div class="label">' +
+        (kaal ? 'Exclusief postcodegebied' : 'Bezorggebied en bedragen per rij') + '</div>' + f.rijenHtml(p, uit) +
         '<div class="klein" id="afstandInfo" hidden></div><div class="klein afstand-status" id="afstandStatus" hidden></div>' +
-        (uit ? '' : '<button type="button" class="klein-knop mt" data-actie="afstanden">Afstanden opnieuw berekenen</button>') +
+        (uit || kaal ? '' : '<button type="button" class="klein-knop mt" data-actie="afstanden">Afstanden opnieuw berekenen</button>') +
         '<div class="veld-status" data-status="bezorggebied"></div></div>';
   }
 
