@@ -399,9 +399,7 @@
   });
 
   // ---------- Bestaande partner toevoegen (al live, tekent alleen nog de overeenkomst) ----------
-  var bTb = 'nee';
   var bKanaal = 'mail';
-  var bLocContact = ''; // contactpersoon van de locatie uit het TB-formulier
   var bVolgt = {}; // stad en vestigingsplaats volgen de plaats, tot Dimitri ze zelf aanpast
   var bVelden = function () { return Array.prototype.slice.call($('bestaand').querySelectorAll('[data-b]')); };
   var bFout = function (veld, tekst) {
@@ -425,9 +423,8 @@
     bVelden().forEach(function (el) { el.value = ''; });
     $('b-fee_percentage').value = String(inst.fee_standaard || 9).replace('.', ',');
     $('b-eigenaar_functie').value = 'Eigenaar';
-    bTb = 'nee'; bKanaal = 'mail'; bLocContact = '';
+    bKanaal = 'mail';
     bVolgt = { stad: true, vestiging_plaats: true };
-    zetKeuze($('b-tb'), 'nee');
     zetKeuze($('b-kanaal'), 'mail');
     $('b-testpartner').checked = false;
     $('b-upload').value = '';
@@ -473,10 +470,6 @@
     if (veld === 'locatie_plaats') zetPlaats(e.target.value);
     if (veld === 'locatie_postcode' || veld === 'locatie_huisnummer') { clearTimeout(bAdresTimer); bAdresTimer = setTimeout(zoekBestaandAdres, 600); }
     werkBestaandBij();
-  });
-  $('b-tb').addEventListener('click', function (e) {
-    var b = e.target.closest('button');
-    if (b) { bTb = b.getAttribute('data-waarde'); zetKeuze($('b-tb'), bTb); }
   });
   $('b-kanaal').addEventListener('click', function (e) {
     var b = e.target.closest('button');
@@ -527,7 +520,7 @@
       }
       if (w.locatie_plaats) zetPlaats(w.locatie_plaats);
       namen.forEach(function (k) { if (k !== 'stad' && k !== 'locatie_plaats') { $('b-' + k).value = w[k]; bFout(k, ''); } });
-      bLocContact = w.locatie_contactpersoon || '';
+      var bLocContact = w.locatie_contactpersoon || '';
       var volledig = w.eigenaar_voornaam ? [w.eigenaar_voornaam, w.eigenaar_achternaam].filter(Boolean).join(' ') : '';
       var mist = [['zaak_naam', 'naam van de zaak'], ['locatie_straat', 'adres'], ['locatie_postcode', 'postcode'], ['telefoon', 'telefoon'],
         ['eigenaar_voornaam', 'contactpersoon']].filter(function (x) { return !w[x[0]]; }).map(function (x) { return x[1]; });
@@ -544,7 +537,7 @@
   $('bestaand').addEventListener('submit', function (e) {
     e.preventDefault();
     $('bestaand').querySelectorAll('[data-fout]').forEach(function (el) { el.textContent = ''; });
-    var invoer = { merk: $('b-merk').value, tb_formulier: bTb, kanaal: bKanaal, test: $('b-testpartner').checked, locatie_contactpersoon: bLocContact };
+    var invoer = { merk: $('b-merk').value, kanaal: bKanaal, test: $('b-testpartner').checked };
     bVelden().forEach(function (el) { invoer[el.getAttribute('data-b')] = el.value; });
     var herstel = bezig($('b-maak'), 'Aanmaken…');
     roep('bestaandeAanmaken', [invoer]).then(function (r) {
@@ -880,8 +873,7 @@
     if (p.status === 'Wacht op controle' && isBestaand(p)) {
       return (p.teken_opmerking ? '<div class="melding-blok mb-let"><strong>Opmerking van de partner</strong> (' + esc(p.teken_opmerking_op) + '):<br>' +
         esc(p.teken_opmerking).replace(/\n/g, '<br>') + '</div>' : '') +
-        '<div class="melding-blok mb-info">Controleer de gegevens en geef Akkoord. Daarna gaat de tekenlink naar de partner. IBAN en ' +
-        'rekeninghouder vult de partner zelf in bij het tekenen.</div>';
+        '<div class="melding-blok mb-info">Controleer de gegevens en geef Akkoord. Daarna gaat de tekenlink naar de partner.</div>';
     }
     var t = {
       'Samen invullen': ['info', 'Vul het formulier samen in. Alles wordt per veld opgeslagen. Klaar? Klik op "Ingevuld".'],
@@ -915,9 +907,8 @@
   /** Kaart "Getekend": wat er na tekenen automatisch is gedaan, met links naar de stukken. */
   function getekendKaartHtml(p) {
     var v = p.verwerkt || {};
-    var stappen = isBestaand(p) ? [['pdf', 'Getekende overeenkomst (PDF)']].concat(tbHoortErbij(p) ? [['tb', 'TB-formulier']] : [])
-      .concat([['mail', 'Getekende stukken naar partner']]).concat(tbHoortErbij(p) ? [['tbmail', 'Aanmelding Thuisbezorgd']] : [])
-      .concat([['shopify', 'IBAN naar Shopify'], ['melding', 'Melding aan jou']]) : [['pdf', 'Getekende overeenkomst (PDF)'],
+    var stappen = isBestaand(p) ? [['pdf', 'Getekende overeenkomst (PDF)'],
+      ['mail', 'Getekende stukken naar partner'], ['melding', 'Melding aan jou']] : [['pdf', 'Getekende overeenkomst (PDF)'],
       ['koppel', p.customer_facing_email ? 'Mailadres ' + p.customer_facing_email : 'Mailadres @chickito.nl'], ['tb', 'TB-formulier'],
       ['mail', 'Getekende stukken naar partner'], ['tbmail', 'Aanmelding Thuisbezorgd'],
       ['shopify', 'Shopify-klant' + (p.lm_klantnummer ? ' (nr. ' + p.lm_klantnummer + ')' : '')],
@@ -925,10 +916,6 @@
       ['trainer', 'Mail aan trainer (onboarding inplannen)'], ['melding', 'Melding aan jou']];
     var inricht = ['shopify', 'portaal', 'lijst', 'lm'];
     var stand = function (x, stap) {
-      if (stap === 'shopify' && isBestaand(p) && (x === 'ok' || x === 'nvt')) {
-        return x === 'nvt' ? 'geen klant in Shopify (niets gedaan)' : /^wijkt af/.test(p.shopify_soort) ? 'let op: ' +
-          p.shopify_soort.replace('wijkt af: ', '') + ' in Shopify is anders; niet overschreven' : p.shopify_soort === 'stond er al' ? '✓ stond er al' : '✓';
-      }
       return x === 'ok' ? '✓' : x === 'nvt' ? (inricht.indexOf(stap) !== -1 ? 'n.v.t. (handmatig gedaan)' : 'n.v.t.') :
         x === 'uit' ? 'uitgezet' : x === 'droog' ? 'droogloop (niets gedaan)' :
         x === 'concept' ? 'klaar als concept' : x === 'fout' ? 'mislukt (wordt dagelijks opnieuw geprobeerd)' : 'bezig…';
@@ -947,7 +934,7 @@
       '</section>' + (isBestaand(p) ? opmerkingHtml(p) : bestellingKaartHtml(p) + planningKaartHtml(p.planning));
   }
 
-  /** Bestaande partner: opmerking bij de gegevens op de tekenpagina. */
+  /** Bestaande partner: opmerking op de tekenpagina. */
   function opmerkingHtml(p) {
     return p.teken_opmerking ? '<section class="kaart"><h2>Opmerking van de partner</h2><p>' + esc(p.teken_opmerking).replace(/\n/g, '<br>') +
       '</p><p class="klein">' + esc(p.teken_opmerking_op) + (p.status === 'Te tekenen' ? '. Aanpassen? Klik onderaan op "Terug naar controle"; na ' +
@@ -1218,7 +1205,7 @@
   }
 
   /** Blokken met partnergegevens in het controlescherm; een bestaande partner heeft er minder. */
-  function stappenVan(p) { return isBestaand(p) ? bestaandStappen(p) : FORMULIER_STAPPEN; }
+  function stappenVan(p) { return isBestaand(p) ? bestaandStappen() : FORMULIER_STAPPEN; }
 
   /** Velden van een geopend blok; "Functie" (alleen bestaande partner) is geen formulierveld en staat er apart onder. */
   function stapVeldenControle(stap, p) {
@@ -1227,17 +1214,6 @@
       (functie ? '<div class="veld" data-rij="eigenaar_functie"><label for="v-eigenaar_functie">Functie contactpersoon</label><input ' +
         'id="v-eigenaar_functie" data-veld="eigenaar_functie" autocomplete="off" value="' + esc(p.eigenaar_functie) + '" placeholder="' +
         esc(functie.voorbeeld) + '"><div class="veld-status" data-status="eigenaar_functie"></div></div>' : '');
-  }
-
-  /** Bestaande partner: TB-registratieformulier mee laten tekenen (standaard Nee). */
-  function tbFormulierVeld(p, uit) {
-    var dis = uit ? ' disabled' : '';
-    return '<div class="veld" data-rij="tb_formulier"><div class="label">TB-registratieformulier meesturen</div>' +
-      '<div class="keuze" data-keuze="tb_formulier" role="group" aria-label="TB-registratieformulier meesturen">' +
-      [['nee', 'Nee'], ['ja', 'Ja']].map(function (k) {
-        return '<button type="button" data-waarde="' + k[0] + '" aria-pressed="' + (tbHoortErbij(p) === (k[0] === 'ja')) + '"' + dis + '>' + k[1] + '</button>';
-      }).join('') + '</div><div class="klein">Ja: de partner tekent het formulier van Thuisbezorgd mee; vul dan ook tijden, afhalen en het ' +
-      'customer-facing adres in.</div><div class="veld-status" data-status="tb_formulier"></div></div>';
   }
 
   /** "Op Thuisbezorgd: Chickito Chicken - Amsterdam Oost": exact de naam van de vestiging op Thuisbezorgd. */
@@ -1250,7 +1226,7 @@
   function controleVelden(p, uit) {
     var dis = uit ? ' disabled' : '';
     var heeftUitzondering = !!String(p.openingstijden_uitzondering || '').trim();
-    var kaal = isBestaand(p) && !tbHoortErbij(p); // bestaande partner zonder TB-formulier
+    var kaal = isBestaand(p); // niets voor Thuisbezorgd of het customer-facing adres
     var veld = function (v, label, invoer, extra) {
       return '<div class="veld" data-rij="' + v + '"><label for="v-' + v + '">' + esc(label) + '</label>' + invoer + (extra || '') +
         '<div class="veld-status" data-status="' + v + '"></div></div>';
@@ -1261,14 +1237,14 @@
       // Leeg: tekstveld met "Kies een datum" (een leeg datumveld toont in Safari de datum van vandaag in grijs).
       veld('startdatum', 'Startdatum', '<input id="v-startdatum" data-veld="startdatum" data-datum type="' +
         (p.startdatum ? 'date' : 'text') + '" placeholder="Kies een datum" value="' + esc(p.startdatum) + '"' + dis + '>') +
-      (isBestaand(p) ? tbFormulierVeld(p, uit) : '') + (kaal ? '' :
+      (kaal ? '' :
       veld('vestigingsnaam', 'Vestigingsnaam', '<input id="v-vestigingsnaam" data-veld="vestigingsnaam" autocomplete="off" value="' +
         esc(p.vestigingsnaam || p.stad || '') + '" placeholder="Bijv. Amsterdam Oost"' + dis + '>',
         '<div class="klein" id="vestigingVoorbeeld">' + esc(vestigingVoorbeeld(p, p.vestigingsnaam || p.stad || '')) + '</div>') +
       veld('customer_facing_email', 'Customer-facing e-mailadres', '<input id="v-customer_facing_email" data-veld="customer_facing_email" ' +
         'type="email" inputmode="email" autocapitalize="off" value="' + esc(p.customer_facing_email) + '"' + dis + '>',
         '<div class="klein">Afgeleid van de vestigingsnaam (bijv. amsterdamoost@chickito.nl); aanpasbaar. Moet uniek zijn. ' +
-        (isBestaand(p) ? 'Alleen voor het TB-formulier; er wordt niets aangemaakt.' : 'Na tekenen stuurt dit adres door naar het eigen adres van de partner.') + '</div>')) +
+        'Na tekenen stuurt dit adres door naar het eigen adres van de partner.</div>')) +
       merkenVelden(p, uit) + (kaal ? '' : tbAanmeldenVeld(p, uit)) +
       '<div class="veld"><div class="label">Openingstijden</div><div class="klein">Minimaal ' + esc(openingsMinimum()) +
         ' op vrijdag, zaterdag, zondag en minimaal 2 andere dagen.</div>' +
@@ -1280,7 +1256,7 @@
         (uit ? '' : '<button type="button" class="klein-knop mt" data-actie="uitzondering">' +
           (heeftUitzondering ? 'Uitzondering verwijderen' : 'Uitzondering openingstijden') + '</button>') + '</div>' +
       '<div class="veld" data-rij="bezorggebied"><div class="label">Bezorggebied en bedragen per rij</div>' +
-        (kaal ? '<div class="klein">De postcodes komen in de overeenkomst; de bedragen staan alleen op het TB-formulier.</div>' : '') + f.rijenHtml(p, uit) +
+        (kaal ? '<div class="klein">Alleen de postcodes komen in de overeenkomst; de bedragen worden niet gebruikt.</div>' : '') + f.rijenHtml(p, uit) +
         '<div class="klein" id="afstandInfo" hidden></div><div class="klein afstand-status" id="afstandStatus" hidden></div>' +
         (uit ? '' : '<button type="button" class="klein-knop mt" data-actie="afstanden">Afstanden opnieuw berekenen</button>') +
         '<div class="veld-status" data-status="bezorggebied"></div></div>';
@@ -1330,7 +1306,7 @@
 
   var EXTRA_LABELS = { externe_merken: 'Welke merken', externe_merken_ja: 'Andere virtuele merken', fee_percentage: 'Fee-percentage', startdatum: 'Startdatum', bezorggebied: 'Bezorggebied',
     customer_facing_email: 'Customer-facing e-mailadres', vestigingsnaam: 'Vestigingsnaam', openingstijden_minimum: 'Afwijkende minimale tijd',
-    eigenaar_functie: 'Functie', tb_formulier: 'TB-registratieformulier' };
+    eigenaar_functie: 'Functie' };
 
   function toonControleFouten(fouten, waarschuwingen) {
     var el = $('controleFouten');
@@ -1347,7 +1323,7 @@
   // ---------- Hoofdknoppen: groen als alles klopt, anders gedimd (wel klikbaar: dan verschijnen de meldingen) ----------
   function klaarVoorAkkoord() {
     if (isBestaand(huidig) ? f.heeftRodeMelding() || Object.keys(valideerBestaand(huidig)).length : !f.klaarVoorIngevuld()) return false;
-    var kaal = isBestaand(huidig) && !tbHoortErbij(huidig);
+    var kaal = isBestaand(huidig);
     var fee = $('v-fee_percentage');
     var start = $('v-startdatum');
     var cf = $('v-customer_facing_email');
@@ -1393,16 +1369,6 @@
     if (merk && !merk.disabled && $('merkenWelke')) { // opslaan doet gedeeld/formulier.js
       $('merkenWelke').hidden = merk.getAttribute('data-waarde') !== 'ja';
       if (!$('merkenWelke').hidden) $('v-externe_merken').focus();
-      return;
-    }
-    var tbKeuze = e.target.closest('[data-keuze="tb_formulier"] button');
-    if (tbKeuze && !tbKeuze.disabled && huidig) { // opslaan doet gedeeld/formulier.js; daarna komen of verdwijnen de TB-velden
-      var tbId = huidig.id;
-      setTimeout(function () {
-        f.slaWachtendOp().then(function () { return roep('detail', [tbId]); }).then(function (r) {
-          if (huidig && huidig.id === tbId) { zetHuidig(r); toonDetailBehoud(); }
-        }).catch(function (err) { toon(err.message, true); });
-      }, 0);
       return;
     }
     var knop = e.target.closest('[data-actie]');
