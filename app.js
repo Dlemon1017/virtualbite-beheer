@@ -225,7 +225,7 @@
 
   // ---------- Lijst ----------
   function toonLijst(partners) {
-    var n = partners.filter(function (p) { return p.status !== 'Geannuleerd'; }).length;
+    var n = partners.filter(function (p) { return p.status !== 'Geannuleerd' && p.status !== 'Alleen inzien'; }).length;
     $('telling').textContent = n === 1 ? '1 partner' : n + ' partners';
     $('lijst').innerHTML = partners.length ? partners.map(function (p) {
       return '<button class="item' + (p.status === 'Geannuleerd' ? ' uit' : '') + '" data-id="' + esc(p.id) + '">' +
@@ -312,10 +312,11 @@
     $('nieuw').hidden = false;
     $('nieuwKnop').hidden = true;
     $('bestaandKnop').hidden = true;
+    $('inzageKnop').hidden = true;
     werkAanmakenBij();
     $('n-voornaam').focus();
   });
-  $('n-annuleer').addEventListener('click', function () { $('nieuw').hidden = true; $('nieuwKnop').hidden = false; $('bestaandKnop').hidden = false; });
+  $('n-annuleer').addEventListener('click', function () { $('nieuw').hidden = true; $('nieuwKnop').hidden = false; $('bestaandKnop').hidden = false; $('inzageKnop').hidden = false; });
   $('n-stad').addEventListener('input', function () {
     if (!cfZelfGewijzigd) $('n-cf').value = cfVoorstel($('n-stad').value, inst.cf_domein);
   });
@@ -389,6 +390,7 @@
       form.hidden = true;
       $('nieuwKnop').hidden = false;
       $('bestaandKnop').hidden = false;
+      $('inzageKnop').hidden = false;
       toon(r.automatisch_uitgenodigd ? 'Partner ' + r.id + ' aangemaakt en per mail uitgenodigd.' :
         r.uitnodigen_fout ? 'Partner ' + r.id + ' aangemaakt; uitnodigen lukte niet: ' + r.uitnodigen_fout : 'Partner ' + r.id + ' aangemaakt.',
         !!r.uitnodigen_fout);
@@ -397,6 +399,92 @@
       openPaneel();
     }).catch(function (err) { herstel(); toon(err.message, true); });
   });
+
+  // ---------- "Alleen inzien": inzagelink sturen (tijdelijk meelezen, niet tekenen of downloaden) ----------
+  var iVelden = function () { return Array.prototype.slice.call($('inzage').querySelectorAll('[data-i]')); };
+  function toonInzageForm(open) {
+    $('inzage').hidden = !open;
+    ['nieuwKnop', 'bestaandKnop', 'inzageKnop'].forEach(function (id) { $(id).hidden = open; });
+  }
+  function werkInzageBij() {
+    $('i-maak').classList.toggle('klaar', iVelden().every(function (el) { return el.value.trim(); }) &&
+      !!normaliseerEmail($('i-email').value) && !isNaN(leesPercentage($('i-fee_percentage').value)));
+  }
+  $('inzageKnop').addEventListener('click', function () {
+    iVelden().forEach(function (el) { el.value = ''; });
+    $('i-fee_percentage').value = String(inst.fee_standaard || 9).replace('.', ',');
+    $('i-testpartner').checked = false;
+    $('inzage').querySelectorAll('[data-fout]').forEach(function (el) { el.textContent = ''; });
+    toonInzageForm(true);
+    werkInzageBij();
+    $('i-naam').focus();
+  });
+  $('i-annuleer').addEventListener('click', function () { toonInzageForm(false); });
+  $('inzage').addEventListener('input', function (e) {
+    var veld = e.target.getAttribute('data-i');
+    if (veld) $('inzage').querySelector('[data-fout="' + veld + '"]').textContent = '';
+    werkInzageBij();
+  });
+  $('inzage').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var invoer = { test: $('i-testpartner').checked };
+    iVelden().forEach(function (el) { invoer[el.getAttribute('data-i')] = el.value; });
+    var herstel = bezig($('i-maak'), 'Klaarzetten…');
+    roep('inzageAanmaken', [invoer]).then(function (r) {
+      herstel();
+      if (r.fouten) {
+        Object.keys(r.fouten).forEach(function (k) {
+          var el = $('inzage').querySelector('[data-fout="' + k + '"]');
+          if (el) el.textContent = r.fouten[k];
+        });
+        return;
+      }
+      toonInzageForm(false);
+      toon('Inzagelink wordt klaargezet en daarna verstuurd.');
+      laad();
+      toonDetail(r);
+      openPaneel();
+    }).catch(function (err) { herstel(); toon(err.message, true); });
+  });
+
+  /** Detail bij "Alleen inzien": stand van de link, openingen, opnieuw/intrekken en omzetten. */
+  function toonInzage(p) {
+    var z = p.inzage || {};
+    var regel = function (label, waarde) { return '<div><dt>' + esc(label) + '</dt><dd>' + esc(waarde) + '</dd></div>'; };
+    var stand = { maken: 'Wordt klaargezet (± 1–3 minuten); daarna gaat de mail vanzelf weg. Dit scherm ververst vanzelf.',
+      actief: 'Actief tot ' + z.verloopt_op, verlopen: 'Verlopen op ' + z.verloopt_op, ingetrokken: 'Ingetrokken', fout: 'Niet verstuurd' }[z.status] || z.status;
+    $('detailInhoud').innerHTML = kopHtml(p, true, true) + '<section class="kaart" id="inzageKaart"><h2>Inzagelink</h2>' +
+      (z.status === 'fout' ? '<div class="melding-blok mb-let">Klaarzetten lukte niet: ' + esc(z.fout || 'onbekende fout') + '</div>' : '') +
+      '<dl>' + regel('Link', stand) + (z.verstuurd_op ? regel('Verstuurd', z.verstuurd_op) : '') +
+      regel('Geopend', z.aantal ? z.aantal + ' keer' : 'Nog niet') +
+      (z.aantal ? regel('Tijdstippen', z.openingen.slice(0, 10).join('\n') + (z.aantal > 10 ? '\n(laatste 10 van ' + z.aantal + ')' : '')) : '') +
+      regel('Bedrijf', p.bedrijfsnaam || '') + regel('E-mail', p.email || '') + regel('Fee', formatPercentage(p.fee_percentage)) + '</dl>' +
+      '<div class="knoppen-rij">' +
+      (z.status !== 'maken' ? '<button type="button" class="klein-knop" data-actie="inzage-opnieuw">Nieuwe link sturen (7 dagen)</button>' : '') +
+      (z.status === 'actief' || z.status === 'maken' ? '<button type="button" class="klein-knop" data-actie="inzage-intrekken">Link intrekken</button>' : '') +
+      '</div></section><div class="acties"><button class="knop hoofd klaar" data-actie="inzage-omzetten">Omzetten naar nieuwe partner</button></div>';
+  }
+
+  function inzageActie(knop, actie) {
+    if (actie === 'inzage-opnieuw') return statusActie(knop, 'inzageOpnieuw', 'Bezig…', 'Nieuwe link wordt klaargezet en daarna verstuurd.');
+    if (actie === 'inzage-intrekken') {
+      bevestig('Link intrekken?', 'De link werkt daarna meteen niet meer. De partner krijgt hier geen bericht over.', 'Intrekken').then(function (ja) {
+        if (ja) statusActie(knop, 'inzageIntrekken', 'Bezig…', 'Inzagelink ingetrokken.');
+      });
+      return;
+    }
+    bevestig('Omzetten naar nieuwe partner?', naamVan(huidig) + ' krijgt meteen de mail met het aanmeldformulier; wat al bekend is, staat er ' +
+      'in. De inzagelink vervalt.', 'Omzetten').then(function (ja) {
+      if (!ja) return;
+      var herstel = bezig(knop, 'Omzetten…');
+      roep('inzageOmzetten', [huidig.id]).then(function (r) {
+        herstel();
+        toon(r.uitnodigen_fout ? 'Omgezet; uitnodigen lukte niet: ' + r.uitnodigen_fout : 'Omgezet en per mail uitgenodigd.', !!r.uitnodigen_fout);
+        toonDetail(r);
+        $('detail').scrollTop = 0;
+      }).catch(function (err) { herstel(); toon(err.message, true); });
+    });
+  }
 
   // ---------- Bestaande partner toevoegen (al live, tekent alleen nog de overeenkomst) ----------
   var bKanaal = 'mail';
@@ -437,6 +525,7 @@
     $('bestaand').hidden = !open;
     $('nieuwKnop').hidden = open;
     $('bestaandKnop').hidden = open;
+    $('inzageKnop').hidden = open;
   }
   $('bestaandKnop').addEventListener('click', function () { resetBestaand(); toonBestaandForm(true); $('b-zaak_naam').focus(); });
   $('b-annuleer').addEventListener('click', function () { toonBestaandForm(false); });
@@ -651,7 +740,7 @@
       '<div class="kaart beheermenu" id="beheerMenu" hidden><h2>Beheer (alleen Virtualbite)</h2>' +
       (zonderUitnodiging ? '' : uitnodigingHtml(p)) + partnerKaartVelden(p, !p.mag_bewerken, !metCf) + '</div>' +
       '<div class="kop-detail"><div><p class="merk">' + esc(p.id) + ' · ' + esc(p.merk || '') + ' · ' +
-      (isBestaand(p) ? 'bestaande partner' : p.route === 'samen' ? 'samen invullen' : 'partner vult zelf in') + '</p><h1>' + esc(naamVan(p) || p.id) +
+      (isBestaand(p) ? 'bestaande partner' : p.route === 'inzage' ? 'alleen inzien' : p.route === 'samen' ? 'samen invullen' : 'partner vult zelf in') + '</p><h1>' + esc(naamVan(p) || p.id) +
       (isBestaand(p) ? bestaandTag() : '') + (p.test ? testTag() : '') + '</h1></div>' +
       badge(p.status) + '</div>';
   }
@@ -683,6 +772,7 @@
   function toonDetail(p) {
     zetHuidig(p);
     details[p.id] = p; // het geheugen volgt wat op het scherm staat
+    if (p.status === 'Alleen inzien') { toonInzage(p); planVerversen(p); return; }
     if (toontStatuskaart(p)) toonStatuskaart(p);
     else if (p.status === 'Aanpassing gevraagd') toonAanpassing(p);
     else if (FORMULIER_STATUSSEN.indexOf(p.status) !== -1) toonFormulier(p);
@@ -864,9 +954,9 @@
       (isBestaand(p) ? '' : (zonderCf ? '' : veld('customer_facing_email', 'Customer-facing e-mailadres', mail,
         '<div class="klein">Moet uniek zijn over alle partners.</div>')) +
       veld('email_doorsturen', 'Eigen mailadres voor doorsturen', mail, '<div class="klein">Hierheen wordt ' +
-        esc(p.customer_facing_email) + ' na tekenen doorgestuurd.</div>')) +
+        esc(p.customer_facing_email || 'het customer-facing adres') + ' na tekenen doorgestuurd.</div>')) +
       // Shakes: ook na tekenen aan te passen (bijv. na nabellen); apart opgeslagen (partnerZetShakes).
-      (p.status !== 'Geannuleerd' && !isBestaand(p) ? '<div class="veld" data-rij="shakes-beheer"><label for="v-shakes-beheer">Shakes</label>' +
+      (p.status !== 'Geannuleerd' && p.route !== 'inzage' && !isBestaand(p) ? '<div class="veld" data-rij="shakes-beheer"><label for="v-shakes-beheer">Shakes</label>' +
         '<select id="v-shakes-beheer" data-shakes-beheer>' + [['', 'Nog niet gekozen'], ['ja', 'Ja (proef)'],
           ['later', 'Later beslissen – nabellen'], ['nee', 'Nee – categorie uitzetten']].map(function (o) {
           return '<option value="' + o[0] + '"' + (String(p.shakes || '') === o[0] ? ' selected' : '') + (o[0] ? '' : ' disabled') + '>' +
@@ -1169,6 +1259,7 @@
       (!isBestaand(p) && !!v.shopify && ['portaal', 'lijst', 'lm'].some(function (s) { return !v[s]; }))); // inrichten (alleen als het al loopt)
     var wacht = bezig || (p.status === 'Te tekenen' && !p.getekend_op &&
       (p.contract_status === 'maken' || (p.contract_status === 'klaar' && !p.teken_verstuurd_op)));
+    if (p.status === 'Alleen inzien') wacht = (p.inzage || {}).status === 'maken';
     if (!wacht) { verversRondes = 0; return; }
     if (++verversRondes > 30) return;
     verversTimer = setTimeout(function () {
@@ -1391,6 +1482,7 @@
       knop.setAttribute('aria-expanded', String(!menu.hidden));
       return;
     }
+    if (/^inzage-/.test(actie)) return inzageActie(knop, actie);
     if (actie === 'tekenlink-mail') return uitnodigen(knop, 'mail', 'tekenlink');
     if (actie === 'tekenlink-whatsapp') return uitnodigen(knop, 'whatsapp', 'tekenlink');
     if (actie === 'teken-herinnering-nu' || actie === 'contract-opnieuw') {

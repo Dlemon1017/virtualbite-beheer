@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Virtualbite contracttool – beheer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="stijl.css?v=1798655290">
+<link rel="stylesheet" href="stijl.css?v=1798655970">
 </head>
 <body>
 <section id="login" hidden>
@@ -42,6 +42,7 @@
 
   <button class="knop" id="nieuwKnop">Nieuwe partner</button>
   <button class="knop licht mt" id="bestaandKnop">Bestaande partner toevoegen</button>
+  <button class="knop licht mt" id="inzageKnop">Inzagelink sturen</button>
 
   <form class="kaart" id="nieuw" hidden novalidate>
     <h2>Nieuwe partner</h2>
@@ -220,6 +221,39 @@
     </div>
   </form>
 
+  <form class="kaart" id="inzage" hidden novalidate>
+    <h2>Inzagelink sturen</h2>
+    <p class="klein">Voor een partner die nog twijfelt: alleen meelezen, niet tekenen of downloaden. De link gaat per mail, werkt 7 dagen en
+      is eerder in te trekken. Wat nog niet bekend is, staat als "[nog in te vullen]" in de stukken.</p>
+    <label for="i-naam">Naam</label>
+    <input id="i-naam" data-i="naam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Jan Jansen">
+    <div class="fout" data-fout="naam"></div>
+
+    <label for="i-email">E-mail</label>
+    <input id="i-email" data-i="email" type="email" inputmode="email" autocomplete="off" autocapitalize="off">
+    <div class="fout" data-fout="email"></div>
+
+    <label for="i-bedrijfsnaam">Bedrijfsnaam</label>
+    <input id="i-bedrijfsnaam" data-i="bedrijfsnaam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Pizzeria Roma B.V.">
+    <div class="fout" data-fout="bedrijfsnaam"></div>
+
+    <label for="i-stad">Stad</label>
+    <input id="i-stad" data-i="stad" autocomplete="off" autocapitalize="words">
+    <div class="fout" data-fout="stad"></div>
+
+    <label for="i-fee_percentage">Fee-percentage</label>
+    <input id="i-fee_percentage" data-i="fee_percentage" autocomplete="off" inputmode="decimal" placeholder="Bijv. 9">
+    <div class="fout" data-fout="fee_percentage"></div>
+
+    <label class="vink-regel"><input type="checkbox" id="i-testpartner"> Test</label>
+    <div class="klein">De mail gaat naar hallo@ (met [TEST]) en niet naar de partner.</div>
+
+    <div class="rij-knoppen">
+      <button type="button" class="knop licht" id="i-annuleer">Annuleer</button>
+      <button type="submit" class="knop hoofd" id="i-maak">Versturen</button>
+    </div>
+  </form>
+
   <div class="kaart te-doen" id="teDoen" hidden></div>
   <div class="kaart lijst" id="lijst"></div>
 </main>
@@ -230,18 +264,18 @@
 
 <div id="melding" role="status"></div>
 
-<script src="config.js?v=1798655290"></script>
-<script src="gedeeld/Validatie.js?v=1798655290"></script>
-<script src="gedeeld/Adres.js?v=1798655290"></script>
-<script src="gedeeld/Berekening.js?v=1798655290"></script>
-<script src="gedeeld/Postcodes.js?v=1798655290"></script>
-<script src="gedeeld/Velden.js?v=1798655290"></script>
-<script src="gedeeld/CustomerFacing.js?v=1798655290"></script>
-<script src="gedeeld/Opvolging.js?v=1798655290"></script>
-<script src="gedeeld/Rooster.js?v=1798655290"></script>
-<script src="gedeeld/Shakes.js?v=1798655290"></script>
-<script src="gedeeld/TbLezen.js?v=1798655290"></script>
-<script src="gedeeld/formulier.js?v=1798655290"></script>
-<script src="app.js?v=1798655290"></script>
+<script src="config.js?v=1798655970"></script>
+<script src="gedeeld/Validatie.js?v=1798655970"></script>
+<script src="gedeeld/Adres.js?v=1798655970"></script>
+<script src="gedeeld/Berekening.js?v=1798655970"></script>
+<script src="gedeeld/Postcodes.js?v=1798655970"></script>
+<script src="gedeeld/Velden.js?v=1798655970"></script>
+<script src="gedeeld/CustomerFacing.js?v=1798655970"></script>
+<script src="gedeeld/Opvolging.js?v=1798655970"></script>
+<script src="gedeeld/Rooster.js?v=1798655970"></script>
+<script src="gedeeld/Shakes.js?v=1798655970"></script>
+<script src="gedeeld/TbLezen.js?v=1798655970"></script>
+<script src="gedeeld/formulier.js?v=1798655970"></script>
+<script src="app.js?v=1798655970"></script>
 </body>
 </html>
