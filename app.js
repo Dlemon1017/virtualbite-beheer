@@ -410,15 +410,28 @@
     $('i-maak').classList.toggle('klaar', iVelden().every(function (el) { return el.value.trim(); }) &&
       !!normaliseerEmail($('i-email').value) && !isNaN(leesPercentage($('i-fee_percentage').value)));
   }
-  $('inzageKnop').addEventListener('click', function () {
-    iVelden().forEach(function (el) { el.value = ''; });
-    $('i-fee_percentage').value = String(inst.fee_standaard || 9).replace('.', ',');
+  // Hetzelfde formulier voor "Inzagelink sturen" (p leeg) en "Gegevens wijzigen" (p = de partner).
+  var iUitleg = $('i-uitleg').innerHTML;
+  var iWijzigId = '';
+  function openInzageForm(p) {
+    iWijzigId = p ? p.id : '';
+    iVelden().forEach(function (el) { el.value = p ? p[el.getAttribute('data-i')] || '' : ''; });
+    if (p) $('i-naam').value = [p.voornaam_contact, p.achternaam_contact].filter(Boolean).join(' ');
+    $('i-fee_percentage').value = String(p ? p.fee_percentage : inst.fee_standaard || 9).replace('.', ',');
+    $('i-kop').textContent = p ? 'Gegevens wijzigen' : 'Inzagelink sturen';
+    if (p) {
+      $('i-uitleg').textContent = 'De stukken worden daarna opnieuw gemaakt (± 1–3 minuten); de link blijft hetzelfde. Bij een ander ' +
+        'e-mailadres vervalt de oude link en gaat er een nieuwe naar het nieuwe adres.';
+    } else $('i-uitleg').innerHTML = iUitleg;
+    $('i-test').hidden = !!p;
+    $('i-maak').textContent = p ? 'Opslaan' : 'Versturen';
     $('i-testpartner').checked = false;
     $('inzage').querySelectorAll('[data-fout]').forEach(function (el) { el.textContent = ''; });
     toonInzageForm(true);
     werkInzageBij();
     $('i-naam').focus();
-  });
+  }
+  $('inzageKnop').addEventListener('click', function () { openInzageForm(null); });
   $('i-annuleer').addEventListener('click', function () { toonInzageForm(false); });
   $('inzage').addEventListener('input', function (e) {
     var veld = e.target.getAttribute('data-i');
@@ -429,8 +442,9 @@
     e.preventDefault();
     var invoer = { test: $('i-testpartner').checked };
     iVelden().forEach(function (el) { invoer[el.getAttribute('data-i')] = el.value; });
-    var herstel = bezig($('i-maak'), 'Klaarzetten…');
-    roep('inzageAanmaken', [invoer]).then(function (r) {
+    var wijzig = iWijzigId;
+    var herstel = bezig($('i-maak'), wijzig ? 'Opslaan…' : 'Klaarzetten…');
+    roep(wijzig ? 'inzageWijzigen' : 'inzageAanmaken', wijzig ? [wijzig, invoer] : [invoer]).then(function (r) {
       herstel();
       if (r.fouten) {
         Object.keys(r.fouten).forEach(function (k) {
@@ -440,7 +454,7 @@
         return;
       }
       toonInzageForm(false);
-      toon('Inzagelink wordt klaargezet en daarna verstuurd.');
+      toon(wijzig ? 'Opgeslagen.' : 'Inzagelink wordt klaargezet en daarna verstuurd.');
       laad();
       toonDetail(r);
       openPaneel();
@@ -455,17 +469,20 @@
       actief: 'Actief tot ' + z.verloopt_op, verlopen: 'Verlopen op ' + z.verloopt_op, ingetrokken: 'Ingetrokken', fout: 'Niet verstuurd' }[z.status] || z.status;
     $('detailInhoud').innerHTML = kopHtml(p, true, true) + '<section class="kaart" id="inzageKaart"><h2>Inzagelink</h2>' +
       (z.status === 'fout' ? '<div class="melding-blok mb-let">Klaarzetten lukte niet: ' + esc(z.fout || 'onbekende fout') + '</div>' : '') +
+      (z.status === 'actief' && z.fout ? '<div class="melding-blok mb-let">Bijwerken lukte niet; de link toont nog de vorige gegevens: ' + esc(z.fout) + '</div>' : '') +
+      (z.bijwerken ? '<div class="melding-blok mb-info">De stukken worden opnieuw gemaakt met de gewijzigde gegevens (± 1–3 minuten).</div>' : '') +
       '<dl>' + regel('Link', stand) + (z.verstuurd_op ? regel('Verstuurd', z.verstuurd_op) : '') +
       regel('Geopend', z.aantal ? z.aantal + ' keer' : 'Nog niet') +
       (z.aantal ? regel('Tijdstippen', z.openingen.slice(0, 10).join('\n') + (z.aantal > 10 ? '\n(laatste 10 van ' + z.aantal + ')' : '')) : '') +
       regel('Bedrijf', p.bedrijfsnaam || '') + regel('E-mail', p.email || '') + regel('Fee', formatPercentage(p.fee_percentage)) + '</dl>' +
-      '<div class="knoppen-rij">' +
+      '<div class="knoppen-rij"><button type="button" class="klein-knop" data-actie="inzage-wijzigen">Gegevens wijzigen</button>' +
       (z.status !== 'maken' ? '<button type="button" class="klein-knop" data-actie="inzage-opnieuw">Nieuwe link sturen (7 dagen)</button>' : '') +
       (z.status === 'actief' || z.status === 'maken' ? '<button type="button" class="klein-knop" data-actie="inzage-intrekken">Link intrekken</button>' : '') +
       '</div></section><div class="acties"><button class="knop hoofd klaar" data-actie="inzage-omzetten">Omzetten naar nieuwe partner</button></div>';
   }
 
   function inzageActie(knop, actie) {
+    if (actie === 'inzage-wijzigen') { var p = huidig; sluitDetail(); openInzageForm(p); window.scrollTo(0, 0); return; }
     if (actie === 'inzage-opnieuw') return statusActie(knop, 'inzageOpnieuw', 'Bezig…', 'Nieuwe link wordt klaargezet en daarna verstuurd.');
     if (actie === 'inzage-intrekken') {
       bevestig('Link intrekken?', 'De link werkt daarna meteen niet meer. De partner krijgt hier geen bericht over.', 'Intrekken').then(function (ja) {
@@ -1259,7 +1276,7 @@
       (!isBestaand(p) && !!v.shopify && ['portaal', 'lijst', 'lm'].some(function (s) { return !v[s]; }))); // inrichten (alleen als het al loopt)
     var wacht = bezig || (p.status === 'Te tekenen' && !p.getekend_op &&
       (p.contract_status === 'maken' || (p.contract_status === 'klaar' && !p.teken_verstuurd_op)));
-    if (p.status === 'Alleen inzien') wacht = (p.inzage || {}).status === 'maken';
+    if (p.status === 'Alleen inzien') wacht = (p.inzage || {}).status === 'maken' || (p.inzage || {}).bijwerken;
     if (!wacht) { verversRondes = 0; return; }
     if (++verversRondes > 30) return;
     verversTimer = setTimeout(function () {

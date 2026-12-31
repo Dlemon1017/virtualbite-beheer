@@ -9,7 +9,7 @@
 <meta name="color-scheme" content="light dark">
 <title>Virtualbite contracttool – beheer</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="stijl.css?v=1798655970">
+<link rel="stylesheet" href="stijl.css?v=1798681897">
 </head>
 <body>
 <section id="login" hidden>
@@ -222,8 +222,8 @@
   </form>
 
   <form class="kaart" id="inzage" hidden novalidate>
-    <h2>Inzagelink sturen</h2>
-    <p class="klein">Voor een partner die nog twijfelt: alleen meelezen, niet tekenen of downloaden. De link gaat per mail, werkt 7 dagen en
+    <h2 id="i-kop">Inzagelink sturen</h2>
+    <p class="klein" id="i-uitleg">Voor een partner die nog twijfelt: alleen meelezen, niet tekenen of downloaden. De link gaat per mail, werkt 7 dagen en
       is eerder in te trekken. Wat nog niet bekend is, staat als "[nog in te vullen]" in de stukken.</p>
     <label for="i-naam">Naam</label>
     <input id="i-naam" data-i="naam" autocomplete="off" autocapitalize="words" placeholder="Bijv. Jan Jansen">
@@ -245,8 +245,10 @@
     <input id="i-fee_percentage" data-i="fee_percentage" autocomplete="off" inputmode="decimal" placeholder="Bijv. 9">
     <div class="fout" data-fout="fee_percentage"></div>
 
-    <label class="vink-regel"><input type="checkbox" id="i-testpartner"> Test</label>
-    <div class="klein">De mail gaat naar hallo@ (met [TEST]) en niet naar de partner.</div>
+    <div id="i-test">
+      <label class="vink-regel"><input type="checkbox" id="i-testpartner"> Test</label>
+      <div class="klein">De mail gaat naar hallo@ (met [TEST]) en niet naar de partner.</div>
+    </div>
 
     <div class="rij-knoppen">
       <button type="button" class="knop licht" id="i-annuleer">Annuleer</button>
@@ -264,18 +266,18 @@
 
 <div id="melding" role="status"></div>
 
-<script src="config.js?v=1798655970"></script>
-<script src="gedeeld/Validatie.js?v=1798655970"></script>
-<script src="gedeeld/Adres.js?v=1798655970"></script>
-<script src="gedeeld/Berekening.js?v=1798655970"></script>
-<script src="gedeeld/Postcodes.js?v=1798655970"></script>
-<script src="gedeeld/Velden.js?v=1798655970"></script>
-<script src="gedeeld/CustomerFacing.js?v=1798655970"></script>
-<script src="gedeeld/Opvolging.js?v=1798655970"></script>
-<script src="gedeeld/Rooster.js?v=1798655970"></script>
-<script src="gedeeld/Shakes.js?v=1798655970"></script>
-<script src="gedeeld/TbLezen.js?v=1798655970"></script>
-<script src="gedeeld/formulier.js?v=1798655970"></script>
-<script src="app.js?v=1798655970"></script>
+<script src="config.js?v=1798681897"></script>
+<script src="gedeeld/Validatie.js?v=1798681897"></script>
+<script src="gedeeld/Adres.js?v=1798681897"></script>
+<script src="gedeeld/Berekening.js?v=1798681897"></script>
+<script src="gedeeld/Postcodes.js?v=1798681897"></script>
+<script src="gedeeld/Velden.js?v=1798681897"></script>
+<script src="gedeeld/CustomerFacing.js?v=1798681897"></script>
+<script src="gedeeld/Opvolging.js?v=1798681897"></script>
+<script src="gedeeld/Rooster.js?v=1798681897"></script>
+<script src="gedeeld/Shakes.js?v=1798681897"></script>
+<script src="gedeeld/TbLezen.js?v=1798681897"></script>
+<script src="gedeeld/formulier.js?v=1798681897"></script>
+<script src="app.js?v=1798681897"></script>
 </body>
 </html>
